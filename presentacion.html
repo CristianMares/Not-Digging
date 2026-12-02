@@ -19,7 +19,7 @@ body{background:radial-gradient(ellipse at center,#3a2c21 0%,#1d1712 70%);font-f
 .s.ant{opacity:0;transform:translateX(-4vw) rotate(-.3deg)}
 
 /* Tipografía */
-h1{font-family:Rye,serif;font-size:6vh;color:#7a2e1c;margin-bottom:3vh;line-height:1.1;text-shadow:.3vh .3vh 0 #e3d2ad}
+h1{font-family:Rye,serif;font-size:6vh;color:#7a2e1c;margin-bottom:3vh;line-height:1.1;text-shadow:.3vh .3vh 0 #e3d2ad;padding-right:10vh}
 h2{font-size:3vh;color:#b8312f;margin-bottom:2vh;text-transform:uppercase;letter-spacing:.2vh}
 p,li{font-size:3vh;line-height:4.5vh}
 ul{padding-left:3vw}
@@ -28,9 +28,44 @@ li::marker{color:#b8312f}
 b{color:#7a2e1c}
 .c{text-align:center}
 .logo{max-height:38vh;max-width:70%;filter:drop-shadow(.6vh .8vh 0 #0004)}
+.logo.grande{max-height:50vh;max-width:80%}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
 .nota{font-size:2.2vh;color:#6b5a46;margin-top:3vh;line-height:3.6vh}
+
+/* Logo pequeño en la esquina de cada diapositiva */
+.esquina{position:absolute;top:2.4vh;right:2.6vw;height:7vh;z-index:3;opacity:.92;filter:drop-shadow(.3vh .4vh 0 #0003)}
+
+/* Diseño con texto a la izquierda y fotos a la derecha */
+.con-foto{display:grid;grid-template-columns:1.2fr 1fr;gap:3vw;align-items:center;height:100%}
+
+/* Fotos pegadas en la libreta: borde blanco, giro, sombra y cinta */
+.foto{background:#fff;padding:1.2vh 1.2vh 1.8vh;box-shadow:.4vh .6vh 1.4vh #0006;position:relative;transform:rotate(-2deg);transition:transform .3s ease}
+.foto.r2{transform:rotate(2.5deg)}
+.foto.r3{transform:rotate(-1deg)}
+.foto:hover{transform:rotate(0) translateY(-.4vh)}
+.foto img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;background:#e3d2ad}
+.foto figcaption{font-size:2.2vh;line-height:3vh;text-align:center;margin-top:1vh;color:#4a3a2b}
+.foto::before{content:"";position:absolute;top:-1.6vh;left:50%;width:10vh;height:3.4vh;margin-left:-5vh;background:rgba(240,228,180,.7);box-shadow:0 0 .4vh #0002;transform:rotate(-3deg);z-index:2}
+.fotos{display:flex;flex-direction:column;gap:4vh;align-items:center}
+.fotos .foto{width:82%}
+.fotos .foto:nth-child(2){align-self:flex-end;width:70%}
+
+/* La gente del pueblo: cuadrícula de tarjetas con nombre */
+.gente{display:grid;grid-template-columns:repeat(4,1fr);gap:1.8vh 1.6vw;margin-top:2vh}
+.gente figure{background:#fbf6e8;border:.3vh solid #7a2e1c;box-shadow:.5vh .6vh 0 #0003;padding:1vh 1vh 1.2vh;transition:transform .3s ease}
+.gente figure:nth-child(odd){transform:rotate(-1.2deg)}
+.gente figure:nth-child(even){transform:rotate(1deg)}
+.gente figure:hover{transform:rotate(0) translateY(-.5vh)}
+.gente img{display:block;width:100%;height:21vh;object-fit:contain;background:#e3d2ad}
+.gente figcaption{font-family:Rye,serif;font-size:2.3vh;line-height:2.8vh;text-align:center;color:#7a2e1c;margin-top:.9vh}
+
+/* Logos de tecnologías */
+.techs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vh 1vw;margin:1vh 0 2vh}
+.tech{text-align:center;background:#fbf6e8;border:.25vh solid #7a2e1c;padding:1.2vh .6vw;box-shadow:.3vh .4vh 0 #0002}
+.tech img{display:block;height:6.5vh;width:auto;max-width:100%;margin:0 auto}
+.tech span{display:block;font-size:2vh;line-height:2.6vh;margin-top:.8vh;color:#4a3a2b}
+.tec-texto{font-size:2.6vh;line-height:4vh}
 
 /* Sellos, tachuelas, clips y cinta (solo CSS) */
 .sello{display:inline-block;border:.5vh double #b8312f;color:#b8312f;padding:.6vh 1.6vw;transform:rotate(-3deg);font-size:2.6vh;margin-top:3vh;letter-spacing:.2vh;opacity:.9;box-shadow:inset 0 0 0 .2vh #fff3;text-transform:uppercase}
@@ -78,7 +113,7 @@ b{color:#7a2e1c}
 
 <!-- 1. Portada -->
 <section class="s on c">
-  <img class="logo" src="logo.png" alt="Not Digging">
+  <img class="logo grande" src="img/logo.webp" alt="Not Digging">
   <h2 style="margin-top:3vh">Presentan</h2>
   <p>Ingrid Melannie Rivera Ríos<br>Juan Pablo García Hernández<br>Cristian Veuliah Mares Cerda</p>
   <p style="font-size:2.2vh;margin-top:2vh">Creación de Videojuegos · Ingeniería de Software · UTL</p>
@@ -88,11 +123,20 @@ b{color:#7a2e1c}
 <!-- 2. Premisa -->
 <section class="s">
   <span class="tachuela i"></span><span class="cinta a"></span>
-  <h1>Heredaste una ruina</h1>
-  <p>Arizona, finales de los 80. Un pueblo minero que ya vivió su mejor época.</p>
-  <p>Tu familia te deja la joyería del pueblo: ladrillo, polvo y un mostrador vacío.</p>
-  <p>Lo único que vale algo está <b>debajo de tus pies</b>... y debajo del patio del vecino.</p>
-  <span class="sello">Cava. Talla. Vende. Que no te vean.</span>
+  <div class="con-foto">
+    <div>
+      <h1>Heredaste una ruina</h1>
+      <p>Arizona, finales de los 80. Un pueblo minero que ya vivió su mejor época.</p>
+      <p>Tu familia te deja la joyería del pueblo: ladrillo, polvo y un mostrador vacío.</p>
+      <p>Lo único que vale algo está <b>debajo de tus pies</b>... y debajo del patio del vecino.</p>
+      <span class="sello">Cava. Talla. Vende. Que no te vean.</span>
+    </div>
+    <figure class="foto r1">
+      <img src="img/70.webp" alt="Partida inicial">
+      <figcaption>Partida inicial</figcaption>
+    </figure>
+  </div>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 3. Ciclo -->
@@ -102,6 +146,7 @@ b{color:#7a2e1c}
   <div class="flujo"><b>Cavar</b>→<b>Encontrar</b>→<b>Tallar</b>→<b>Exhibir</b>→<b>Vender</b>→<b>Mejores herramientas</b>↺</div>
   <p style="margin-top:5vh">Empiezas con una pala. Terminas con barrena, martillo neumático y explosivos, abriendo concesiones afuera del pueblo.</p>
   <p class="nota">El bucle se repite: cada venta paga la siguiente herramienta.</p>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 4. Tierra -->
@@ -114,28 +159,39 @@ b{color:#7a2e1c}
     <li>Geodas que se abren a golpe de pico; gemas en bruto que se tallan en un minijuego.</li>
     <li>La tierra que se puede cavar se distingue en el mapa y en el suelo.</li>
   </ul>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 5. Pueblo y mapa -->
 <section class="s">
   <span class="cinta b"></span>
-  <h1>El pueblo</h1>
-  <div class="datos">
-    <div class="dato"><b>400 × 350</b><span>metros de pueblo, compacto</span></div>
-    <div class="dato"><b>60 × 90</b><span>metros por cuadra</span></div>
-    <div class="dato peq"><b>5</b><span>concesiones mineras a 200-500 m</span></div>
+  <div class="con-foto">
+    <div>
+      <h1>El pueblo</h1>
+      <div class="datos">
+        <div class="dato"><b>400 × 350</b><span>metros de pueblo, compacto</span></div>
+        <div class="dato"><b>60 × 90</b><span>metros por cuadra</span></div>
+        <div class="dato peq"><b>5</b><span>concesiones mineras a 200-500 m</span></div>
+      </div>
+      <ul>
+        <li>Cada lote tiene <b>patio trasero</b>: ahí puedes cavar.</li>
+        <li>Joyería, diner, ferretería, museo, banco, sheriff e iglesia. Un mercado negro escondido.</li>
+        <li>Afuera: la mina vieja con su castillete, el deshuesadero y la estación.</li>
+        <li>Y, a escondidas, también puedes cavar en el patio del vecino.</li>
+      </ul>
+    </div>
+    <div class="fotos">
+      <figure class="foto r1">
+        <img src="img/mapa_pueblo.webp" alt="Mapa del pueblo">
+        <figcaption>Mapa del pueblo</figcaption>
+      </figure>
+      <figure class="foto r2">
+        <img src="img/77.webp" alt="Casa de la vecina">
+        <figcaption>La casa de la vecina</figcaption>
+      </figure>
+    </div>
   </div>
-  <div class="dos">
-    <ul>
-      <li>Cada lote tiene <b>patio trasero</b>: ahí puedes cavar.</li>
-      <li>Joyería, diner, ferretería, museo, banco, sheriff e iglesia.</li>
-      <li>Un mercado negro escondido.</li>
-    </ul>
-    <ul>
-      <li>Afuera: la mina vieja con su castillete, el deshuesadero y la estación.</li>
-      <li>Y, a escondidas, también puedes cavar en el patio del vecino.</li>
-    </ul>
-  </div>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 6. Herramientas -->
@@ -150,6 +206,7 @@ b{color:#7a2e1c}
     <div class="carta"><h3>Casco con linterna</h3><p>Se enciende con la tecla C.</p></div>
   </div>
   <p class="nota">Precios provisionales, por confirmar.</p>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 7. Explosivos -->
@@ -162,67 +219,94 @@ b{color:#7a2e1c}
     <div class="carta"><h3>Cebo</h3><p>Lo que hace estallar la carga.</p></div>
   </div>
   <p style="margin-top:4vh">Cada explosión deja <b>cráteres</b>, <b>humo</b> y, si estás cerca, carros que <b>vuelcan</b>.</p>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 8. Tienda -->
 <section class="s">
   <span class="tachuela d"></span>
-  <h1>Tu tienda, tus precios</h1>
-  <div class="datos">
-    <div class="dato"><b>2 + 4</b><span>vitrinas: 2 al inicio y 4 que compras; aparecen solas</span></div>
-    <div class="dato"><b>0-100</b><span>reputación de la tienda</span></div>
+  <div class="con-foto">
+    <div>
+      <h1>Tu tienda, tus precios</h1>
+      <div class="datos">
+        <div class="dato"><b>2 + 4</b><span>vitrinas: 2 al inicio y 4 que compras; aparecen solas</span></div>
+        <div class="dato"><b>0-100</b><span>reputación de la tienda</span></div>
+      </div>
+      <ul>
+        <li><b>Tú fijas el precio</b>; el juego te sugiere uno. Un cliente puede hacer una <b>contraoferta</b>.</li>
+        <li>Clientes con gustos y horarios: mineros al salir del turno, turistas al mediodía.</li>
+        <li>La reputación sube o baja con tus tratos.</li>
+        <li><b>Robos:</b> si nadie vigila, alguien se lleva una pieza y corre. Puedes detenerlo.</li>
+      </ul>
+    </div>
+    <figure class="foto r2">
+      <img src="img/76.webp" alt="El inventor en la ferretería">
+      <figcaption>La ferretería</figcaption>
+    </figure>
   </div>
-  <div class="dos">
-    <ul>
-      <li><b>Tú fijas el precio</b>; el juego te sugiere uno.</li>
-      <li>Un cliente puede hacer una <b>contraoferta</b>.</li>
-      <li>Clientes con gustos y horarios: mineros al salir del turno, turistas al mediodía.</li>
-    </ul>
-    <ul>
-      <li>La reputación sube o baja con tus tratos.</li>
-      <li><b>Robos:</b> si nadie vigila, alguien se lleva una pieza y corre. Puedes detenerlo.</li>
-    </ul>
-  </div>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 9. Vehículos -->
 <section class="s">
   <span class="cinta b"></span>
-  <h1>Nueve vehículos de época</h1>
-  <div class="datos">
-    <div class="dato"><b>9</b><span>modelos de los 80, todos manejables</span></div>
-    <div class="dato"><b>6000</b><span>rpm de tacómetro, de 0 a 6000</span></div>
+  <div class="con-foto">
+    <div>
+      <h1>Nueve vehículos de época</h1>
+      <div class="datos">
+        <div class="dato"><b>9</b><span>modelos de los 80, todos manejables</span></div>
+        <div class="dato"><b>6000</b><span>rpm de tacómetro, de 0 a 6000</span></div>
+      </div>
+      <ul>
+        <li>Caja automática.</li>
+        <li>Motor con sonido que sube y baja según las revoluciones.</li>
+      </ul>
+    </div>
+    <figure class="foto r3">
+      <img src="img/74.webp" alt="Calle del pueblo con una patrulla">
+      <figcaption>Una calle con patrulla</figcaption>
+    </figure>
   </div>
-  <ul>
-    <li>Caja automática.</li>
-    <li>Motor con sonido que sube y baja según las revoluciones.</li>
-  </ul>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 10. Personajes -->
 <section class="s">
   <span class="tachuela i"></span>
   <h1>La gente del pueblo</h1>
-  <div class="datos">
-    <div class="dato"><b>21</b><span>personajes con nombre y lugar en el pueblo</span></div>
+  <p><b>21</b> personajes con nombre y lugar en el pueblo. Ojos que siguen al jugador, parpadean y hablan.</p>
+  <div class="gente">
+    <figure><img src="img/npc/geologa.webp" alt="La geóloga"><figcaption>La geóloga</figcaption></figure>
+    <figure><img src="img/npc/inspector_minas.webp" alt="Inspector de minas"><figcaption>Inspector de minas</figcaption></figure>
+    <figure><img src="img/npc/duena_diner.webp" alt="La dueña del diner"><figcaption>La dueña del diner</figcaption></figure>
+    <figure><img src="img/npc/mecanico.webp" alt="El mecánico"><figcaption>El mecánico</figcaption></figure>
+    <figure><img src="img/npc/alcalde.webp" alt="El alcalde"><figcaption>El alcalde</figcaption></figure>
+    <figure><img src="img/npc/joyera.webp" alt="La joyera rival"><figcaption>La joyera rival</figcaption></figure>
+    <figure><img src="img/npc/buscador_viejo.webp" alt="El buscador viejo"><figcaption>El buscador viejo</figcaption></figure>
+    <figure><img src="img/npc/inventor_ferreteria.webp" alt="El inventor de la ferretería"><figcaption>El inventor de la ferretería</figcaption></figure>
   </div>
-  <p>El tío, la dueña del diner, el inventor de la ferretería, la joyera rival, el inspector de minas, la geóloga, el alcalde...</p>
-  <ul style="margin-top:2.4vh">
-    <li>Ojos que siguen al jugador, parpadean y hablan.</li>
-    <li>Modelados con IA de imagen (Meshy y Hunyuan3D) a partir de dibujos propios, y ajustados en Blender.</li>
-  </ul>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 11. Interfaz -->
 <section class="s">
   <span class="tachuela d"></span><span class="clip"></span>
-  <h1>Una interfaz de época</h1>
-  <ul>
-    <li><b>Libreta</b> de campo como papel base de la interfaz.</li>
-    <li><b>Máquina de escribir</b> y fuente Special Elite en todos los textos.</li>
-    <li>Menú de pausa en una hoja de libreta.</li>
-    <li>Las herramientas se ven como cartas.</li>
-  </ul>
+  <div class="con-foto">
+    <div>
+      <h1>Una interfaz de época</h1>
+      <ul>
+        <li><b>Libreta</b> de campo como papel base de la interfaz.</li>
+        <li><b>Máquina de escribir</b> y fuente Special Elite en todos los textos.</li>
+        <li>Menú de pausa en una hoja de libreta.</li>
+        <li>Las herramientas se ven como cartas.</li>
+      </ul>
+    </div>
+    <figure class="foto r1">
+      <img src="img/71.webp" alt="Menú de configuración en la libreta">
+      <figcaption>Configuración, en la libreta</figcaption>
+    </figure>
+  </div>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 12. Multijugador -->
@@ -234,6 +318,7 @@ b{color:#7a2e1c}
   </div>
   <p>Uno cava, otro talla, otro atiende el mostrador, otro vigila que nadie robe... o que el vecino no se asome.</p>
   <p style="margin-top:2.4vh">El <b>anfitrión manda</b>. Cavar, comprar y vender se sincroniza entre todas las PC.</p>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 13. Rendimiento -->
@@ -249,9 +334,10 @@ b{color:#7a2e1c}
     <li>Mallas fusionadas para reducir llamadas de dibujo.</li>
     <li>Sombras optimizadas.</li>
   </ul>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
-<!-- 14. Cómo trabajamos -->
+<!-- 14. Cómo trabajamos y tecnologías -->
 <section class="s">
   <span class="cinta b"></span>
   <h1>Cómo trabajamos</h1>
@@ -266,15 +352,21 @@ b{color:#7a2e1c}
       <div class="datos" style="margin-top:0">
         <div class="dato peq"><b>+130</b><span>PR en GitHub</span></div>
       </div>
+      <div class="techs">
+        <div class="tech"><img src="img/godot.svg" alt="Logo de Godot"><span>Godot 4.7</span></div>
+        <div class="tech"><img src="img/blender.svg" alt="Logo de Blender"><span>Blender</span></div>
+        <div class="tech"><img src="img/github.svg" alt="Logo de GitHub"><span>GitHub</span></div>
+        <div class="tech"><img src="img/git.svg" alt="Logo de Git"><span>Git</span></div>
+      </div>
       <ul>
-        <li>Godot 4.7 + Voxel Tools</li>
+        <li>Voxel Tools para el terreno</li>
         <li>GDScript tipado</li>
         <li>Blender por script</li>
         <li>Meshy AI y Hunyuan3D para modelos</li>
-        <li>Git y GitHub</li>
       </ul>
     </div>
   </div>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 15. Inspiración y lo que sigue -->
@@ -285,11 +377,12 @@ b{color:#7a2e1c}
   <p style="margin-top:2.4vh">Low-poly con vida, cooperativo caótico y un negocio que crece desde la nada.</p>
   <h2 style="margin-top:5vh">Lo que sigue</h2>
   <p>Encargos con fecha, más edificios por dentro, la historia del pueblo... y un secreto bajo la joyería.</p>
+  <img class="esquina" src="img/logo_esquina.webp" alt="">
 </section>
 
 <!-- 16. Gracias -->
 <section class="s c">
-  <img class="logo" src="logo.png" alt="Not Digging">
+  <img class="logo grande" src="img/logo.webp" alt="Not Digging" style="max-height:40vh">
   <h1 style="margin-top:4vh">Gracias</h1>
   <p>Ahora, a jugar.</p>
 </section>
