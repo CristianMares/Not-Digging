@@ -242,6 +242,15 @@ a:focus-visible,button:focus-visible{outline:4px solid var(--sol)}
 #notas{position:absolute;left:60px;right:60px;bottom:60px;background:#1d1226ee;color:#fff1d2;border:4px solid var(--sol);padding:26px 36px;font-size:34px;line-height:1.35;z-index:40;display:none}
 #notas.v{display:block}
 #notas small{display:block;color:var(--sol);font-size:24px;margin-bottom:6px;letter-spacing:3px}
+/* Índice (I/Tab), ayuda de atajos (H/?) e indicador de reproducción automática */
+#indice,#atajos{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:920px;max-height:880px;overflow:auto;background:#1d1226f2;color:#fff1d2;border:4px solid var(--sol);padding:30px 40px;font-size:30px;line-height:1.5;z-index:45;display:none}
+#indice.v,#atajos.v{display:block}
+#indice small,#atajos small{display:block;color:var(--sol);font-size:24px;margin-bottom:10px;letter-spacing:3px}
+#indice button{display:block;width:100%;text-align:left;font-family:var(--maq);font-size:30px;color:#fff1d2;background:none;border:0;border-bottom:2px dashed #f8c56b55;padding:12px 6px;cursor:pointer}
+#indice button:hover,#indice button:focus-visible{color:var(--sol)}
+#atajos b{color:var(--sol);font-weight:normal}
+#auto{position:absolute;right:34px;top:26px;font-size:22px;letter-spacing:2px;color:#ffe9c4;opacity:.7;text-shadow:0 2px 6px #000;z-index:30;display:none}
+#auto.v{display:block}
 </style>
 </head>
 <body>
@@ -617,14 +626,26 @@ a:focus-visible,button:focus-visible{outline:4px solid var(--sol)}
     <span class="gema brilla" style="--c:#2aa6a0;--w:80px;position:absolute;right:340px;top:700px;animation-delay:1.4s"><svg><use href="#gema"/></svg></span>
   </section>
   <div id="prog"></div>
-  <div id="ayuda">Flechas, espacio o clic para avanzar · F pantalla completa · N notas</div>
+  <div id="ayuda">Flechas, espacio o clic para avanzar · I índice · H atajos · F pantalla completa · N notas</div>
   <div id="vineta"></div>
   <div id="notas"></div>
+  <div id="indice"></div>
+  <div id="atajos">
+    <small>ATAJOS</small>
+    <b>Avanzar:</b> flechas, espacio, Enter o clic.<br>
+    <b>Retroceder:</b> flechas izquierda o arriba, Retroceso o clic izquierdo.<br>
+    <b>1-5:</b> saltar al inicio de cada capítulo. <b>Inicio / Fin:</b> primera / última diapositiva.<br>
+    <b>I o Tab:</b> índice de capítulos. <b>N:</b> notas. <b>F:</b> pantalla completa.<br>
+    <b>H o ?:</b> esta ayuda. <b>Esc:</b> cerrar paneles.<br>
+    <b>Sin tocar nada 60 s:</b> reproducción automática (una diapositiva cada 12 s).
+  </div>
+  <div id="auto">reproducción automática</div>
   <div id="n"></div>
 </div>
 
 <script>
-// Navegación: flechas, espacio, clic (izquierda retrocede, resto avanza) y F pantalla completa · N notas.
+// Navegación: flechas, espacio, clic (izquierda retrocede, resto avanza), 1-5 capítulos, I/Tab índice,
+// H/? atajos, F pantalla completa · N notas. Autoavance tras 60 s sin tocar nada.
 const escenario = document.getElementById('stage');
 const slides = [...document.querySelectorAll('.s')];
 const contador = document.getElementById('n');
@@ -665,6 +686,7 @@ function contar(sl) {
 
 // Fondo más oscuro en diapositivas que lo piden (explosivos)
 function ir(k) {
+  cerrarPaneles();  // cualquier salto cierra el índice o la ayuda
   const nuevo = Math.max(0, Math.min(slides.length - 1, k));
   if (nuevo === actual && slides[actual].classList.contains('on')) { return; }
   slides[actual].classList.remove('on');
@@ -681,8 +703,70 @@ function ir(k) {
 
 const panel = document.getElementById('notas');
 function mostrarNota() { panel.innerHTML = '<small>NOTAS DEL PRESENTADOR</small>' + (slides[actual].dataset.nota || ''); }
+// Secciones = diapositivas separadoras (clase .sep), una por capítulo/acto. Se leen del propio HTML.
+const secciones = slides.flatMap((s, i) => s.classList.contains('sep')
+  ? [{ i, cap: s.querySelector('.cap').textContent.trim(), nombre: s.querySelector('h1').textContent.trim() }] : []);
+const indice = document.getElementById('indice');
+const atajos = document.getElementById('atajos');
+const indicadorAuto = document.getElementById('auto');
+
+// Cierra índice y ayuda. Devuelve true si había algún panel abierto (el clic solo los cierra).
+function cerrarPaneles() {
+  const estaba = indice.classList.contains('v') || atajos.classList.contains('v');
+  indice.classList.remove('v');
+  atajos.classList.remove('v');
+  return estaba;
+}
+// Abre (o cierra si ya estaba abierto) un panel; el otro siempre queda cerrado
+function alternar(panelNuevo) {
+  const estaba = panelNuevo.classList.contains('v');
+  cerrarPaneles();
+  if (!estaba) panelNuevo.classList.add('v');
+}
+
+// Índice: una línea por sección; clic = saltar a esa sección
+function construirIndice() {
+  const titulo = document.createElement('small');
+  titulo.textContent = 'ÍNDICE · clic para saltar · I o Tab para cerrar';
+  indice.appendChild(titulo);
+  secciones.forEach((o, k) => {
+    const b = document.createElement('button');
+    b.textContent = `${k + 1}. ${o.cap} · ${o.nombre}`;
+    b.addEventListener('click', e => { e.stopPropagation(); marcarActividad(); ir(o.i); });
+    indice.appendChild(b);
+  });
+}
+construirIndice();
+// Clics dentro del índice (fuera de sus botones) no pasan la diapositiva ni lo cierran
+indice.addEventListener('click', e => e.stopPropagation());
+
+// Reproducción automática: 60 s sin ninguna interacción y avanza una diapositiva cada 12 s
+const PAUSA_INACTIVO = 60000, PASO_AUTO = 12000;
+let tInactivo = 0, tAuto = 0;
+function detenerAuto() {
+  clearInterval(tAuto); tAuto = 0;
+  indicadorAuto.classList.remove('v');
+}
+// Cualquier tecla, clic o movimiento detiene la reproducción y reinicia la cuenta de 60 s
+function marcarActividad() {
+  detenerAuto();
+  clearTimeout(tInactivo);
+  tInactivo = setTimeout(arrancarAuto, PAUSA_INACTIVO);
+}
+function arrancarAuto() {
+  indicadorAuto.classList.add('v');
+  tAuto = setInterval(() => ir(actual + 1 < slides.length ? actual + 1 : 0), PASO_AUTO);
+}
+
 addEventListener('keydown', e => {
+  marcarActividad();
+  // Enter o espacio sobre un botón del índice: que lo active el navegador (salta a esa sección)
+  if (indice.classList.contains('v') && e.target.tagName === 'BUTTON' && ['Enter', ' '].includes(e.key)) return;
+  if (e.key === 'Escape') { cerrarPaneles(); return; }
   if (e.key === 'n' || e.key === 'N') { panel.classList.toggle('v'); return; }
+  if (e.key === 'Tab' || e.key === 'i' || e.key === 'I') { e.preventDefault(); alternar(indice); return; }
+  if (e.key === 'h' || e.key === 'H' || e.key === '?') { alternar(atajos); return; }
+  if (/^[1-9]$/.test(e.key)) { const s = secciones[+e.key - 1]; if (s) ir(s.i); return; }
   if (['ArrowRight', ' ', 'PageDown', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
   else if (e.key === 'Home') ir(0);
@@ -691,11 +775,19 @@ addEventListener('keydown', e => {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
   }
 });
-addEventListener('click', e => ir(e.clientX > innerWidth / 4 ? actual + 1 : actual - 1));
+// Movimiento del ratón, rueda y toque también cuentan como actividad
+['pointermove', 'pointerdown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, marcarActividad, { passive: true }));
+// Clic: con un panel abierto solo lo cierra; si no, avanza (izquierda retrocede)
+addEventListener('click', e => {
+  marcarActividad();
+  if (cerrarPaneles()) return;
+  ir(e.clientX > innerWidth / 4 ? actual + 1 : actual - 1);
+});
 setTimeout(() => document.getElementById('ayuda').style.opacity = 0, 6000);
 
 ir(0);
 contar(slides[0]);
+marcarActividad();
 </script>
 </body>
 </html>
