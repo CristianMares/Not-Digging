@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not Digging</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Rye&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at center,#3a2c21 0%,#1d1712 70%);font-family:'Special Elite','Courier New',monospace;color:#2b2118;overflow:hidden;height:100vh}
+
+/* Barra de progreso arriba */
+#prog{position:fixed;top:0;left:0;height:.7vh;width:0;background:linear-gradient(90deg,#b8312f,#e0a050);box-shadow:0 0 1vh #b8312f88;transition:width .6s ease;z-index:10}
+
+/* Cada diapositiva es una hoja de libreta; se muestran con fundido y desplazamiento */
+.s{position:absolute;inset:4vh 6vw;background:#f3ead6 repeating-linear-gradient(transparent 0 2.9vh,#c9d4e3 2.9vh 3vh);border-left:1.2vw solid #b8312f;padding:6vh 6vw;box-shadow:0 1.2vh 4vh #000a,inset 0 0 6vh #8a6a3a22;opacity:0;visibility:hidden;transform:translateX(4vw) rotate(.4deg);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),visibility .7s;pointer-events:none;overflow:hidden}
+.s.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.s.ant{opacity:0;transform:translateX(-4vw) rotate(-.3deg)}
+
+/* Tipografía */
+h1{font-family:Rye,serif;font-size:6vh;color:#7a2e1c;margin-bottom:3vh;line-height:1.1;text-shadow:.3vh .3vh 0 #e3d2ad}
+h2{font-size:3vh;color:#b8312f;margin-bottom:2vh;text-transform:uppercase;letter-spacing:.2vh}
+p,li{font-size:3vh;line-height:4.5vh}
+ul{padding-left:3vw}
+li{margin-bottom:1.2vh}
+li::marker{color:#b8312f}
+b{color:#7a2e1c}
+.c{text-align:center}
+.logo{max-height:38vh;max-width:70%;filter:drop-shadow(.6vh .8vh 0 #0004)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.nota{font-size:2.2vh;color:#6b5a46;margin-top:3vh;line-height:3.6vh}
+
+/* Sellos, tachuelas, clips y cinta (solo CSS) */
+.sello{display:inline-block;border:.5vh double #b8312f;color:#b8312f;padding:.6vh 1.6vw;transform:rotate(-3deg);font-size:2.6vh;margin-top:3vh;letter-spacing:.2vh;opacity:.9;box-shadow:inset 0 0 0 .2vh #fff3;text-transform:uppercase}
+.tachuela{position:absolute;top:-1.2vh;width:3.4vh;height:3.4vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8e7f,#b8312f 55%,#5e1610);box-shadow:.4vh .7vh .8vh #0006;z-index:2}
+.tachuela.i{left:4vw}
+.tachuela.d{right:4vw}
+.clip{position:absolute;right:9vw;bottom:4vh;width:4.6vh;height:13vh;border:.55vh solid #9aa3ad;border-radius:2.3vh;transform:rotate(-8deg);border-bottom-color:transparent;border-left-color:#7d8691;box-shadow:.3vh .4vh .5vh #0004;z-index:2}
+.clip::after{content:"";position:absolute;left:.9vh;top:2.2vh;width:2.2vh;height:8.5vh;border:.45vh solid #9aa3ad;border-radius:1.1vh;border-top-color:transparent}
+.cinta{position:absolute;width:13vw;height:3.6vh;background:rgba(240,228,180,.6);box-shadow:0 0 .4vh #0002;transform:rotate(-4deg);z-index:2}
+.cinta.a{top:-1vh;left:20vw}
+.cinta.b{bottom:-1vh;right:12vw;transform:rotate(3deg)}
+
+/* Cartas de herramientas (como cartas de un juego) */
+.carta{background:#fbf6e8;border:.3vh solid #7a2e1c;box-shadow:.5vh .6vh 0 #0003;padding:2.4vh 1.4vw;position:relative;transition:transform .3s ease}
+.carta:nth-child(odd){transform:rotate(-1.2deg)}
+.carta:nth-child(even){transform:rotate(1deg)}
+.carta:hover{transform:rotate(0) translateY(-.6vh)}
+.carta h3{font-family:Rye,serif;font-size:3.2vh;color:#7a2e1c;margin-bottom:1vh}
+.carta p{font-size:2.5vh;line-height:3.6vh}
+.precio{position:absolute;top:1.4vh;right:1.2vw;font-family:Rye,serif;font-size:3vh;color:#b8312f;border:.25vh solid #b8312f;padding:.2vh .8vw;transform:rotate(4deg)}
+
+/* Datos grandes */
+.datos{display:flex;gap:4vw;flex-wrap:wrap;margin:2vh 0 3vh}
+.dato{text-align:center;min-width:14vw}
+.dato b{display:block;font-family:Rye,serif;font-size:9vh;color:#b8312f;line-height:1;text-shadow:.3vh .3vh 0 #e3d2ad}
+.dato span{display:block;font-size:2.4vh;line-height:3.2vh;color:#4a3a2b;margin-top:1vh}
+.dato.peq b{font-size:6.5vh}
+
+/* Ciclo de juego */
+.flujo{display:flex;gap:1vw;align-items:center;flex-wrap:wrap;font-size:3.2vh;margin-top:4vh}
+.flujo b{background:#e3d2ad;border:.3vh solid #7a2e1c;padding:1.5vh 1.5vw;box-shadow:.3vh .4vh 0 #0003}
+
+/* Pasos numerados (cómo trabajamos) */
+.paso{display:flex;gap:1.6vw;align-items:flex-start;margin-bottom:2.4vh}
+.paso i{font-family:Rye,serif;font-style:normal;font-size:4.4vh;color:#b8312f;min-width:4vw;line-height:1}
+.paso p{font-size:2.8vh;line-height:4vh}
+
+/* Número de página */
+.n{position:fixed;bottom:2.4vh;right:3vw;font-size:2vh;color:#c9b99c;letter-spacing:.2vh;z-index:10}
+.ayuda{position:fixed;bottom:2.4vh;left:3vw;font-size:1.9vh;color:#8a7a66;z-index:10}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<!-- 1. Portada -->
+<section class="s on c">
+  <img class="logo" src="logo.png" alt="Not Digging">
+  <h2 style="margin-top:3vh">Presentan</h2>
+  <p>Ingrid Melannie Rivera Ríos<br>Juan Pablo García Hernández<br>Cristian Veuliah Mares Cerda</p>
+  <p style="font-size:2.2vh;margin-top:2vh">Creación de Videojuegos · Ingeniería de Software · UTL</p>
+  <span class="sello" style="position:absolute;right:9vw;bottom:10vh">Versión de prueba · 2026</span>
+</section>
+
+<!-- 2. Premisa -->
+<section class="s">
+  <span class="tachuela i"></span><span class="cinta a"></span>
+  <h1>Heredaste una ruina</h1>
+  <p>Arizona, finales de los 80. Un pueblo minero que ya vivió su mejor época.</p>
+  <p>Tu familia te deja la joyería del pueblo: ladrillo, polvo y un mostrador vacío.</p>
+  <p>Lo único que vale algo está <b>debajo de tus pies</b>... y debajo del patio del vecino.</p>
+  <span class="sello">Cava. Talla. Vende. Que no te vean.</span>
+</section>
+
+<!-- 3. Ciclo -->
+<section class="s">
+  <span class="tachuela d"></span>
+  <h1>El ciclo</h1>
+  <div class="flujo"><b>Cavar</b>→<b>Encontrar</b>→<b>Tallar</b>→<b>Exhibir</b>→<b>Vender</b>→<b>Mejores herramientas</b>↺</div>
+  <p style="margin-top:5vh">Empiezas con una pala. Terminas con barrena, martillo neumático y explosivos, abriendo concesiones afuera del pueblo.</p>
+  <p class="nota">El bucle se repite: cada venta paga la siguiente herramienta.</p>
+</section>
+
+<!-- 4. Tierra -->
+<section class="s">
+  <span class="tachuela i"></span>
+  <h1>La tierra se deforma de verdad</h1>
+  <ul>
+    <li>Terreno de vóxeles suave (Voxel Tools): cada golpe de pala o pico quita tierra donde pegas.</li>
+    <li>Capas por profundidad: tierra, grava y roca. Lo valioso está más hondo.</li>
+    <li>Geodas que se abren a golpe de pico; gemas en bruto que se tallan en un minijuego.</li>
+    <li>La tierra que se puede cavar se distingue en el mapa y en el suelo.</li>
+  </ul>
+</section>
+
+<!-- 5. Pueblo y mapa -->
+<section class="s">
+  <span class="cinta b"></span>
+  <h1>El pueblo</h1>
+  <div class="datos">
+    <div class="dato"><b>400 × 350</b><span>metros de pueblo, compacto</span></div>
+    <div class="dato"><b>60 × 90</b><span>metros por cuadra</span></div>
+    <div class="dato peq"><b>5</b><span>concesiones mineras a 200-500 m</span></div>
+  </div>
+  <div class="dos">
+    <ul>
+      <li>Cada lote tiene <b>patio trasero</b>: ahí puedes cavar.</li>
+      <li>Joyería, diner, ferretería, museo, banco, sheriff e iglesia.</li>
+      <li>Un mercado negro escondido.</li>
+    </ul>
+    <ul>
+      <li>Afuera: la mina vieja con su castillete, el deshuesadero y la estación.</li>
+      <li>Y, a escondidas, también puedes cavar en el patio del vecino.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. Herramientas -->
+<section class="s">
+  <span class="tachuela d"></span>
+  <h1>Herramientas</h1>
+  <div class="tres">
+    <div class="carta"><h3>Pala</h3><p>Cava la tierra. Es lo primero que tienes.</p></div>
+    <div class="carta"><h3>Pico</h3><p>Rompe roca y abre geodas a golpe.</p></div>
+    <div class="carta"><span class="precio">$300</span><h3>Martillo neumático</h3><p>Se usa manteniendo el clic.</p></div>
+    <div class="carta"><span class="precio">$450</span><h3>Barrena</h3><p>Dos brocas: de tierra y de roca. Se cambia con la tecla B.</p></div>
+    <div class="carta"><h3>Casco con linterna</h3><p>Se enciende con la tecla C.</p></div>
+  </div>
+  <p class="nota">Precios provisionales, por confirmar.</p>
+</section>
+
+<!-- 7. Explosivos -->
+<section class="s">
+  <span class="tachuela i"></span><span class="cinta a"></span>
+  <h1>Explosivos</h1>
+  <div class="tres">
+    <div class="carta"><h3>C4</h3><p>Carga explosiva.</p></div>
+    <div class="carta"><h3>ANFO en costal</h3><p>Explosivo a granel, en costal.</p></div>
+    <div class="carta"><h3>Cebo</h3><p>Lo que hace estallar la carga.</p></div>
+  </div>
+  <p style="margin-top:4vh">Cada explosión deja <b>cráteres</b>, <b>humo</b> y, si estás cerca, carros que <b>vuelcan</b>.</p>
+</section>
+
+<!-- 8. Tienda -->
+<section class="s">
+  <span class="tachuela d"></span>
+  <h1>Tu tienda, tus precios</h1>
+  <div class="datos">
+    <div class="dato"><b>2 + 4</b><span>vitrinas: 2 al inicio y 4 que compras; aparecen solas</span></div>
+    <div class="dato"><b>0-100</b><span>reputación de la tienda</span></div>
+  </div>
+  <div class="dos">
+    <ul>
+      <li><b>Tú fijas el precio</b>; el juego te sugiere uno.</li>
+      <li>Un cliente puede hacer una <b>contraoferta</b>.</li>
+      <li>Clientes con gustos y horarios: mineros al salir del turno, turistas al mediodía.</li>
+    </ul>
+    <ul>
+      <li>La reputación sube o baja con tus tratos.</li>
+      <li><b>Robos:</b> si nadie vigila, alguien se lleva una pieza y corre. Puedes detenerlo.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. Vehículos -->
+<section class="s">
+  <span class="cinta b"></span>
+  <h1>Nueve vehículos de época</h1>
+  <div class="datos">
+    <div class="dato"><b>9</b><span>modelos de los 80, todos manejables</span></div>
+    <div class="dato"><b>6000</b><span>rpm de tacómetro, de 0 a 6000</span></div>
+  </div>
+  <ul>
+    <li>Caja automática.</li>
+    <li>Motor con sonido que sube y baja según las revoluciones.</li>
+  </ul>
+</section>
+
+<!-- 10. Personajes -->
+<section class="s">
+  <span class="tachuela i"></span>
+  <h1>La gente del pueblo</h1>
+  <div class="datos">
+    <div class="dato"><b>21</b><span>personajes con nombre y lugar en el pueblo</span></div>
+  </div>
+  <p>El tío, la dueña del diner, el inventor de la ferretería, la joyera rival, el inspector de minas, la geóloga, el alcalde...</p>
+  <ul style="margin-top:2.4vh">
+    <li>Ojos que siguen al jugador, parpadean y hablan.</li>
+    <li>Modelados con IA de imagen (Meshy y Hunyuan3D) a partir de dibujos propios, y ajustados en Blender.</li>
+  </ul>
+</section>
+
+<!-- 11. Interfaz -->
+<section class="s">
+  <span class="tachuela d"></span><span class="clip"></span>
+  <h1>Una interfaz de época</h1>
+  <ul>
+    <li><b>Libreta</b> de campo como papel base de la interfaz.</li>
+    <li><b>Máquina de escribir</b> y fuente Special Elite en todos los textos.</li>
+    <li>Menú de pausa en una hoja de libreta.</li>
+    <li>Las herramientas se ven como cartas.</li>
+  </ul>
+</section>
+
+<!-- 12. Multijugador -->
+<section class="s">
+  <span class="tachuela i"></span><span class="cinta a"></span>
+  <h1>Juntos, de 1 a 4</h1>
+  <div class="datos">
+    <div class="dato"><b>1-4</b><span>jugadores en red</span></div>
+  </div>
+  <p>Uno cava, otro talla, otro atiende el mostrador, otro vigila que nadie robe... o que el vecino no se asome.</p>
+  <p style="margin-top:2.4vh">El <b>anfitrión manda</b>. Cavar, comprar y vender se sincroniza entre todas las PC.</p>
+</section>
+
+<!-- 13. Rendimiento -->
+<section class="s">
+  <span class="tachuela d"></span>
+  <h1>Rendimiento</h1>
+  <div class="datos">
+    <div class="dato"><b>18 → 30</b><span>FPS aprox. antes y después de optimizar</span></div>
+    <div class="dato"><b>4409 → 1290</b><span>piezas tras fusionar mallas</span></div>
+  </div>
+  <ul>
+    <li>LOD: los objetos lejanos usan versiones más simples.</li>
+    <li>Mallas fusionadas para reducir llamadas de dibujo.</li>
+    <li>Sombras optimizadas.</li>
+  </ul>
+</section>
+
+<!-- 14. Cómo trabajamos -->
+<section class="s">
+  <span class="cinta b"></span>
+  <h1>Cómo trabajamos</h1>
+  <div class="dos">
+    <div>
+      <div class="paso"><i>1</i><p>Diseño en documentos antes de programar.</p></div>
+      <div class="paso"><i>2</i><p>Prototipos: primero que sea divertido, luego que sea grande.</p></div>
+      <div class="paso"><i>3</i><p>Cada tarea es un PR revisado antes de unirse a main.</p></div>
+      <div class="paso"><i>4</i><p>Pruebas automáticas por sistema.</p></div>
+    </div>
+    <div>
+      <div class="datos" style="margin-top:0">
+        <div class="dato peq"><b>+130</b><span>PR en GitHub</span></div>
+      </div>
+      <ul>
+        <li>Godot 4.7 + Voxel Tools</li>
+        <li>GDScript tipado</li>
+        <li>Blender por script</li>
+        <li>Meshy AI y Hunyuan3D para modelos</li>
+        <li>Git y GitHub</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Inspiración y lo que sigue -->
+<section class="s">
+  <span class="tachuela i"></span>
+  <h1>Inspiración y lo que sigue</h1>
+  <p><b>Schedule I</b> · <b>Lethal Company</b> · <b>Peak</b> · <b>A Short Hike</b></p>
+  <p style="margin-top:2.4vh">Low-poly con vida, cooperativo caótico y un negocio que crece desde la nada.</p>
+  <h2 style="margin-top:5vh">Lo que sigue</h2>
+  <p>Encargos con fecha, más edificios por dentro, la historia del pueblo... y un secreto bajo la joyería.</p>
+</section>
+
+<!-- 16. Gracias -->
+<section class="s c">
+  <img class="logo" src="logo.png" alt="Not Digging">
+  <h1 style="margin-top:4vh">Gracias</h1>
+  <p>Ahora, a jugar.</p>
+</section>
+
+<div class="ayuda">Flechas o clic para avanzar · F para pantalla completa</div>
+<div class="n" id="n"></div>
+
+<script>
+// Navegación entre diapositivas: flechas, espacio, clic (tercios de la pantalla) y F para pantalla completa.
+const slides = document.querySelectorAll('.s');
+const contador = document.getElementById('n');
+const barra = document.getElementById('prog');
+let actual = 0;
+
+function ir(k) {
+  const nuevo = Math.max(0, Math.min(slides.length - 1, k));
+  if (nuevo === actual && slides[actual].classList.contains('on')) return;
+  slides[actual].classList.remove('on');
+  // La diapositiva que sale se va hacia la izquierda si avanzamos, o queda a la derecha si retrocedemos.
+  slides[actual].classList.toggle('ant', nuevo > actual);
+  actual = nuevo;
+  slides[actual].classList.remove('ant');
+  slides[actual].classList.add('on');
+  contador.textContent = (actual + 1) + ' / ' + slides.length;
+  barra.style.width = ((actual + 1) / slides.length * 100) + '%';
+}
+
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+  if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+  if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  }
+});
+
+document.addEventListener('click', e => {
+  ir(e.clientX > innerWidth / 3 ? actual + 1 : actual - 1);
+});
+
+ir(0);
+</script>
+</body>
+</html>
